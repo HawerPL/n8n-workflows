@@ -1,0 +1,177 @@
+{
+  "name": "Add Jenkins User",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "http://192.168.0.101:8989/crumbIssuer/api/json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "624e7076-1f91-4b5d-bdd7-57c263a2cc54",
+      "name": "Get Crumb (anty-CSRF token)",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "1sMEFu5Er5traBJi",
+          "name": "Jenkins (localhost)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.0.101:8989/securityRealm/createAccountByAdmin",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Jenkins-Crumb",
+              "value": "={{ $json.body.crumb }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            },
+            {
+              "name": "Cookie",
+              "value": "={{ $json.headers['set-cookie'][0] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "username",
+              "value": "={{ $('User form').item.json['First name'].toLowerCase() }}{{ $('User form').item.json['Last name'].toLowerCase() }}"
+            },
+            {
+              "name": "password1",
+              "value": "={{ $('User form').item.json.Password }}"
+            },
+            {
+              "name": "password2",
+              "value": "={{ $('User form').item.json.Password }}"
+            },
+            {
+              "name": "fullname",
+              "value": "={{ $('User form').item.json['First name'] }} {{ $('User form').item.json['Last name'] }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('User form').item.json.Email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "0e92b29e-ddc0-4061-b80e-3b45c535a593",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "1sMEFu5Er5traBJi",
+          "name": "Jenkins (localhost)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "User form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "First name"
+            },
+            {
+              "fieldLabel": "Last name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Password",
+              "fieldType": "password"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -48,
+        0
+      ],
+      "id": "a1636458-89f0-48f6-be48-2740013e0e19",
+      "name": "User form",
+      "webhookId": "2062d945-bba8-43f3-8ac3-bc0ec7b368b6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Crumb (anty-CSRF token)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "User form": {
+      "main": [
+        [
+          {
+            "node": "Get Crumb (anty-CSRF token)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "fa13b449-00cc-48f6-bf33-0004dfa65d17",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "70c9057d8738e1aafc16791e4c4365bba001af30a91f4007079bf52f1d1ec800"
+  },
+  "id": "LUvKVsLTUcwS6t3W",
+  "tags": []
+}
